@@ -79,7 +79,7 @@ Mind Vault aims to become the **AI identity layer of Web3**, enabling:
 
 # 👤 Author
 
-Maraah
+Zy
 Founder — Mind Vault
 
 ---
