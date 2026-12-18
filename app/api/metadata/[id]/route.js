@@ -9,16 +9,33 @@ export const dynamic = 'force-dynamic';
 const uri = process.env.MONGODB_URI;
 const client = new MongoClient(uri);
 
-export async function GET(req,  { params }) {
+export async function GET(req, { params }) {
   try {
-    const tokenId = params.id;
+    const { id } = await params;
 
-    if (!tokenId) {
+    if (!id) {
       return NextResponse.json(
         { error: "Token ID is required" },
         { status: 400 }
       );
     }
+
+    if (!/^\d+$/.test(id)) {
+      return NextResponse.json(
+        { error: "Token ID must be a positive integer" },
+        { status: 400 }
+      );
+    }
+
+    const tokenIdBigInt = BigInt(id);
+    if (tokenIdBigInt <= 0n) {
+      return NextResponse.json(
+        { error: "Token ID must be a positive integer" },
+        { status: 400 }
+      );
+    }
+
+    const tokenId = tokenIdBigInt.toString();
 
     // Demo mode: return demo metadata for demo wallet
     if (tokenId === "1") {
@@ -82,8 +99,12 @@ export async function GET(req,  { params }) {
      
     // Dynamic metadata generated per request
     // Enables evolving NFTs without reminting
-    const imageURL = process.env.IPFS_IMAGE_CID && process.env.PINATA_GATEWAY
-      ? `${process.env.PINATA_GATEWAY}/ipfs/${process.env.IPFS_IMAGE_CID}`
+    const pinataGateway = process.env.PINATA_GATEWAY?.trim();
+    const gatewayBase = pinataGateway
+      ? `${/^https?:\/\//i.test(pinataGateway) ? "" : "https://"}${pinataGateway}`.replace(/\/+$/, "")
+      : "";
+    const imageURL = process.env.IPFS_IMAGE_CID && gatewayBase
+      ? `${gatewayBase}/ipfs/${process.env.IPFS_IMAGE_CID}`
       : `https://mindvault.app/images/${tokenId}.png`;
 
     const metadata = {
@@ -105,7 +126,7 @@ export async function GET(req,  { params }) {
   } catch (error) {
     console.error("❌ API Error:", error);
     return NextResponse.json(
-      { error: "Error generating metadata", details: error.message },
+      { error: "Error generating metadata" },
       { status: 500 }
     );
   }

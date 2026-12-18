@@ -18,7 +18,7 @@ async function main() {
 
   // Enhanced contract parameters
   const maxSupply = 10000; // Maximum supply
-  const baseURI = "https://mindvault.app/metadata/"; // Base URI for metadata
+  const baseURI = "https://mind-vault-tan.vercel.app/api/metadata/"; // Base URI for metadata
   const initialOwner = signer.address; // Contract owner
 
   // Load contract artifact
